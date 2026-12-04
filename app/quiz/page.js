@@ -1,13 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { quiz } from "../data";
+import Loading from "./loading";
 
 export default function Page() {
   const [activeQuestion, setActiveQuestion] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [checked, setChecked] = useState(false);
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [correctAnswer, setCorrectAnswer] = useState("");
   const [showResult, setShowResult] = useState(false);
   const [result, setResult] = useState({
     score: 0,
@@ -17,9 +20,16 @@ export default function Page() {
 
   const { questions } = quiz;
   const currentQuestion = questions[activeQuestion];
-  const { correctAnswer, answers, question } = currentQuestion;
+  const { question } = currentQuestion;
 
   const isLastQuestion = activeQuestion === quiz.questions.length - 1;
+
+  useEffect(() => {
+    setTimeout(() => {
+      setAnswers(currentQuestion.answers);
+      setCorrectAnswer(currentQuestion.correctAnswer);
+    }, 2000);
+  }, [result]);
 
   //select and check
   const onAnswerSelected = (answer, index) => {
@@ -47,6 +57,8 @@ export default function Page() {
 
     if (activeQuestion !== questions.length - 1) {
       setActiveQuestion((prev) => prev + 1);
+      setAnswers([]);
+      setCorrectAnswer("");
     } else {
       setActiveQuestion(0);
       setShowResult(true);
@@ -68,19 +80,22 @@ export default function Page() {
         {!showResult ? (
           <div className="quiz-container">
             <h3>{question}</h3>
-
             <ul>
-              {answers.map((answer, index) => (
-                <li
-                  key={index}
-                  className={
-                    selectedAnswerIndex === index ? "li-selected" : "li-hover"
-                  }
-                  onClick={() => onAnswerSelected(answer, index)}
-                >
-                  <span>{answer}</span>
-                </li>
-              ))}
+              {answers.length > 0 ? (
+                answers.map((answer, index) => (
+                  <li
+                    key={index}
+                    className={
+                      selectedAnswerIndex === index ? "li-selected" : "li-hover"
+                    }
+                    onClick={() => onAnswerSelected(answer, index)}
+                  >
+                    <span>{answer}</span>
+                  </li>
+                ))
+              ) : (
+               <Loading count={4}/>
+              )}
             </ul>
 
             {checked ? (
